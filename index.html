@@ -23,10 +23,11 @@
         <header class="hero">
             <h1>Bryce <span class="accent">Bohling</span></h1>
             <p class="tagline">game developer · student · business owner</p>
-            <nav class="links" aria-label="Contact links">
+            <nav class="links" aria-label="Contact and account links">
                 <a class="btn btn-download" href="mailto:bryce@bohling.me">Email</a>
                 <a class="btn btn-download" href="https://www.linkedin.com/in/bryce-bohling-dev" target="_blank" rel="noopener">LinkedIn</a>
                 <a class="btn btn-download" href="https://github.com/brycebohling" target="_blank" rel="noopener">GitHub</a>
+                <a class="btn btn-download" id="bb-id" href="https://id.brycebohling.com/?from=home">Sign in</a>
             </nav>
         </header>
 
@@ -423,5 +424,19 @@
       <div class="project-media project-media--placeholder" aria-hidden="true"><span>Your Project</span></div>
     ============================================================
   -->
+        <!-- BB ID: one account for every game on this site (repo brycebohling/bb-id). Without an answer, the link just stays "Sign in". -->
+        <script>
+            (async () => {
+                const link = document.getElementById("bb-id");
+                if (location.hostname === "localhost") link.href = "http://localhost:8790/?from=home";
+                const showAccount = async () => {
+                    const answer = await fetch(new URL("/api/me", link.href), { credentials: "include" });
+                    if (answer.ok) link.textContent = (await answer.json()).account ? "Your BB ID" : "Sign in";
+                };
+                // Also when this tab comes back, because signing in or out can happen in another one.
+                document.addEventListener("visibilitychange", () => document.hidden || showAccount().catch(() => {}));
+                await showAccount();
+            })().catch(() => {});
+        </script>
     </body>
 </html>
