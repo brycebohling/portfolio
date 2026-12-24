@@ -1,0 +1,192 @@
+---
+import stone from "../assets/scene/stone.png";
+import GameCard from "../components/GameCard.astro";
+import Scene from "../components/Scene.astro";
+import Shelf from "../components/Shelf.astro";
+import Page from "../layouts/Page.astro";
+import { allGames, hasStory, storyUrl } from "../games";
+import { publishedPosts, showDate } from "../posts";
+
+const games = await allGames();
+const star = games.find((game) => game.data.featured) ?? games[0];
+const others = games.filter((game) => game !== star).slice(0, 4);
+
+const lessons = games
+    .filter(hasStory)
+    .flatMap((game) => game.data.takeaways.filter((lesson) => lesson.home).map((lesson) => ({ game, lesson })))
+    .slice(0, 3);
+
+const posts = (await publishedPosts()).slice(0, 3);
+---
+
+<Page
+    title="Bryce Bohling: games and software"
+    description="I'm a college student who builds games and software. Play my games, see how I made them and what I learned."
+    home
+>
+    <Scene blogNote={posts.length > 0 ? "What's on my mind" : "Coming soon"} />
+
+    <section class="band stone games" style={`--stone-tile:url(${stone.src})`} aria-labelledby="games">
+        <div class="band-head">
+            <h2 id="games">Games</h2>
+            <a href="/games/">All games</a>
+        </div>
+        <GameCard game={star} big />
+        <div class="more"><Shelf games={others} /></div>
+    </section>
+
+    <section class="band paper" aria-labelledby="work">
+        <div class="work">
+            <div class="me">
+                <h2 id="work">Work</h2>
+                <p class="lead">
+                    I study computer science at Oregon State University, and I'm the founder of <a
+                        href="https://makerofworlds.dev"
+                        target="_blank"
+                        rel="noopener">Maker of Worlds</a
+                    >, my independent game development studio.
+                </p>
+                <div class="actions">
+                    <a class="btn notch" href="/work/">See my work</a>
+                    <a href="mailto:bryce@bohling.me">Email me</a>
+                </div>
+            </div>
+            <div>
+                <h3 class="learned">What my games taught me</h3>
+                <ul class="lessons">
+                    {
+                        lessons.map(({ game, lesson }) => (
+                            <li>
+                                <h4>{lesson.title}</h4>
+                                <p>{lesson.text}</p>
+                                <a href={storyUrl(game)}>From making {game.data.title}</a>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="band blog" aria-labelledby="blog">
+        <div class="blog-row">
+            <h2 id="blog">Blog</h2>
+            {
+                posts.length > 0 ? (
+                    <ul>
+                        {posts.map((post) => (
+                            <li>
+                                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                                <time datetime={post.data.date.toISOString()}>{showDate(post.data.date)}</time>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p>
+                        New games, facing my fears, how I take notes. <a href="/blog/">Coming soon</a>
+                    </p>
+                )
+            }
+        </div>
+    </section>
+</Page>
+
+<style>
+    /* The stone under the scene runs on into the games, and fades out. */
+    .games {
+        padding-top: clamp(3.5rem, 7vw, 6rem);
+        background-image: linear-gradient(rgb(23 32 56 / 0), var(--stone) 13rem), var(--stone-tile);
+        background-size:
+            auto,
+            calc(16px * var(--s)) calc(16px * var(--s));
+        image-rendering: pixelated;
+    }
+
+    .games :global(img) {
+        image-rendering: auto;
+    }
+
+    .more {
+        margin-top: clamp(3rem, 6vw, 5rem);
+    }
+
+    .work {
+        display: grid;
+        gap: clamp(3rem, 6vw, 6rem);
+    }
+
+    @media (min-width: 60rem) {
+        .work {
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        }
+
+        .me {
+            position: sticky;
+            top: 3rem;
+            align-self: start;
+        }
+    }
+
+    .me .lead {
+        margin: 1.25rem 0 1.75rem;
+    }
+
+    .learned {
+        font: 550 1.0625rem/1.4 var(--text);
+        color: var(--ink-soft);
+    }
+
+    .lessons li {
+        padding: 1.5rem 0;
+        border-bottom: 2px solid var(--line);
+    }
+
+    .lessons li:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    h4 {
+        margin: 0 0 0.5rem;
+        font: var(--t2) / 1 var(--display);
+        text-wrap: balance;
+    }
+
+    .lessons p {
+        max-width: 38rem;
+        margin-bottom: 0.5rem;
+        text-wrap: pretty;
+    }
+
+    .blog {
+        --link: #ffffff;
+        padding-block: clamp(2.5rem, 5vw, 4rem);
+        background: var(--blue-deep);
+        color: #ffffff;
+    }
+
+    .blog-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.75rem clamp(2rem, 6vw, 5rem);
+        font-size: clamp(1.125rem, 2vw, 1.375rem);
+    }
+
+    .blog ul {
+        flex: 1;
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .blog li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 2rem;
+    }
+
+    time {
+        font-size: 1rem;
+    }
+</style>

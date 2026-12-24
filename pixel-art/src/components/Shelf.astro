@@ -1,0 +1,31 @@
+---
+// A row of games. A game on its own gets the big card, so a shelf never looks half empty.
+import type { Game } from "../games";
+import GameCard from "./GameCard.astro";
+
+interface Props {
+    games: Game[];
+}
+
+const { games } = Astro.props;
+---
+
+{
+    games.length === 1 ? (
+        <GameCard game={games[0]} big />
+    ) : (
+        <div class="shelf">
+            {games.map((game) => (
+                <GameCard game={game} />
+            ))}
+        </div>
+    )
+}
+
+<style>
+    .shelf {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+        gap: 2.5rem 1.75rem;
+    }
+</style>

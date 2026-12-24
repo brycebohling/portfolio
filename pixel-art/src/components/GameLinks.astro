@@ -1,0 +1,35 @@
+---
+// The buttons that start a game: play it, get it, or download it.
+import { hasStory, storyUrl, type Game } from "../games";
+
+interface Props {
+    game: Game;
+    /** Leave the "How I made it" link out, on the page it goes to. */
+    story?: boolean;
+}
+
+const { game, story = true } = Astro.props;
+const { title, links } = game.data;
+---
+
+<div class="actions">
+    {
+        links.map(({ label, url, download }) => (
+            <a
+                class="btn notch"
+                href={url}
+                aria-label={download ? `Download ${title} for ${label}` : label === "Play" ? `Play ${title}` : `${label}: ${title}`}
+                {...(download ? { download: true } : { target: "_blank", rel: "noopener" })}
+            >
+                {label}
+            </a>
+        ))
+    }
+    {
+        story && hasStory(game) && (
+            <a class="how" href={storyUrl(game)} aria-label={`How I made ${title}`}>
+                How I made it
+            </a>
+        )
+    }
+</div>

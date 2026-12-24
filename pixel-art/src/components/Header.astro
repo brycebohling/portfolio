@@ -1,0 +1,156 @@
+---
+import grass from "../assets/scene/grass.png";
+
+interface Props {
+    home: boolean;
+}
+
+const { home } = Astro.props;
+const here = Astro.url.pathname;
+const pages = [
+    { name: "Games", href: "/games/" },
+    { name: "Work", href: "/work/" },
+    { name: "Blog", href: "/blog/" },
+];
+---
+
+<header class:list={{ home }} style={`--grass:url(${grass.src})`}>
+    <div class="bar">
+        <a class="brand" href="/" aria-current={home ? "page" : undefined} aria-label="Bryce Bohling, home">
+            <img class="pixels" src="/favicon.png" alt="" width="50" height="50" />
+            {!home && <span>Bryce Bohling</span>}
+        </a>
+        <nav aria-label="Pages">
+            {
+                pages.map(({ name, href }) => (
+                    <a href={href} aria-current={here === href ? "page" : here.startsWith(href) ? "true" : undefined}>
+                        {name}
+                    </a>
+                ))
+            }
+        </nav>
+        <a class="account" id="bb-id" href="https://id.brycebohling.com/?from=home">Sign in</a>
+    </div>
+</header>
+
+<script>
+    // BB ID: one account for the games on this site (repo brycebohling/bb-id). Without an answer, the link just stays "Sign in".
+    const link = document.querySelector<HTMLAnchorElement>("#bb-id")!;
+    if (location.hostname === "localhost") link.href = "http://localhost:8790/?from=home";
+
+    const showAccount = async () => {
+        try {
+            const answer = await fetch(new URL("/api/me", link.href), { credentials: "include" });
+            if (answer.ok) link.textContent = (await answer.json()).account ? "Your BB ID" : "Sign in";
+        } catch {
+            // BB ID can't be reached.
+        }
+    };
+
+    // Also when this tab comes back, because signing in or out can happen in another one.
+    document.addEventListener("visibilitychange", () => void (document.hidden || showAccount()));
+    void showAccount();
+</script>
+
+<style>
+    header {
+        position: relative;
+        z-index: 2;
+        background: linear-gradient(#07381a, #0f5a2a);
+        color: #ffffff;
+    }
+
+    /* Inner pages start under a strip of the same grass as the home page. */
+    header:not(.home)::after {
+        content: "";
+        display: block;
+        height: calc(16px * var(--s));
+        background: var(--grass) 0 0 / calc(16px * var(--s)) calc(16px * var(--s)) repeat-x;
+        image-rendering: pixelated;
+    }
+
+    header.home {
+        position: absolute;
+        inset: 0 0 auto;
+        background: none;
+    }
+
+    .bar {
+        display: flex;
+        align-items: center;
+        gap: clamp(0.25rem, 2vw, 1.5rem);
+        max-width: calc(var(--wide) + 2 * var(--gutter));
+        margin-inline: auto;
+        padding: 0.625rem var(--gutter);
+    }
+
+    a {
+        color: #ffffff;
+        text-decoration: none;
+    }
+
+    a:focus-visible {
+        outline-color: #ffffff;
+    }
+
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        margin-right: auto;
+        font: var(--t2) / 1 var(--display);
+    }
+
+    nav {
+        display: flex;
+    }
+
+    nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0 clamp(0.5rem, 1.5vw, 1rem);
+        font-weight: 550;
+    }
+
+    nav a:hover,
+    nav a[aria-current] {
+        text-decoration: underline;
+        text-decoration-thickness: 3px;
+        text-underline-offset: 0.45em;
+    }
+
+    .account {
+        display: inline-flex;
+        align-items: center;
+        min-height: 2.75rem;
+        padding: 0 1rem;
+        border: 2px solid rgb(255 255 255 / 0.55);
+        font-weight: 550;
+        white-space: nowrap;
+    }
+
+    .account:hover {
+        background: #ffffff;
+        border-color: #ffffff;
+        color: #07381a;
+    }
+
+    @media (max-width: 45rem) {
+        .brand span {
+            display: none;
+        }
+
+        .account {
+            padding: 0 0.75rem;
+        }
+    }
+
+    @media (max-width: 24rem) {
+        nav a,
+        .account {
+            padding: 0 0.4375rem;
+            font-size: 0.9375rem;
+        }
+    }
+</style>

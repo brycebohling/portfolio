@@ -24,12 +24,21 @@ jobs:
           # are served from the downloads.brycebohling.com R2 bucket instead).
           lfs: false
 
-      # Plain static site — no build step. Assemble a dist/ without the
-      # oversized downloads/ directory (Pages rejects files over 25 MiB).
-      - name: Assemble site
-        run: |
-          mkdir dist
-          rsync -a --exclude downloads --exclude .git --exclude .github --exclude '.DS_Store' ./ dist/
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check
+        run: npm run check
+
+      # Writes the finished site to dist/. downloads/ is not part of it.
+      - name: Build
+        run: npm run build
 
       # The Pages project itself (plus custom domain and DNS) is owned by
       # Terraform in the cf-infra repo — this workflow only deploys builds.

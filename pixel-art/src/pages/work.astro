@@ -1,0 +1,233 @@
+---
+import { Image } from "astro:assets";
+import Page from "../layouts/Page.astro";
+import { allGames, hasStory, storyUrl, type Game } from "../games";
+
+const projects = (await allGames()).filter(hasStory);
+
+const about = ({ data: { made, kind, used } }: Game): string => {
+    const what = `${made}, ${kind.charAt(0).toLowerCase()}${kind.slice(1)}`;
+    return used.length > 0 ? `${what}. Made with ${new Intl.ListFormat("en").format(used)}.` : what;
+};
+
+const skills = [
+    { name: "Languages", words: ["C#", "Python", "JavaScript", "SQL", "HTML/CSS"] },
+    { name: "Tools", words: ["Unity 6", "Git/GitHub", "VS Code", "REST APIs", "Supabase (PostgreSQL)"] },
+    { name: "Concepts", words: ["OOP", "Agile/Scrum"] },
+];
+---
+
+<Page
+    title="Bryce Bohling's work"
+    description="Bryce Bohling, game developer, computer science student at Oregon State University and founder of Maker of Worlds: projects, skills and what he learned."
+>
+    <div class="band stone page-title">
+        <div>
+            <h1>Work</h1>
+            <p class="lead">
+                I'm Bryce, a game developer, student and business owner. This is what I've built, and what building it taught me.
+            </p>
+            <div class="actions">
+                <a class="btn notch" href="mailto:bryce@bohling.me">Email me</a>
+                <a href="https://www.linkedin.com/in/bryce-bohling-dev" target="_blank" rel="noopener">LinkedIn</a>
+                <a href="https://github.com/brycebohling" target="_blank" rel="noopener">GitHub</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="band paper">
+        <dl>
+            <div>
+                <dt>Business</dt>
+                <dd>
+                    <b>Maker of Worlds LLC</b>
+                    <p>Founder. My independent game development studio.</p>
+                    <a href="https://makerofworlds.dev" target="_blank" rel="noopener">makerofworlds.dev</a>
+                </dd>
+            </div>
+            <div>
+                <dt>School</dt>
+                <dd>
+                    <b>Oregon State University</b>
+                    <p>Computer Science, 2025 to 2028 (expected)</p>
+                </dd>
+            </div>
+            <div>
+                <dt>Skills</dt>
+                <dd class="skills">
+                    {
+                        skills.map(({ name, words }) => (
+                            <div>
+                                <p>{name}</p>
+                                <ul class="words">
+                                    {words.map((word) => (
+                                        <li>{word}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                        ))
+                    }
+                </dd>
+            </div>
+        </dl>
+
+        <section aria-labelledby="projects">
+        <h2 id="projects">Projects</h2>
+        <ul class="projects">
+            {
+                projects.map((game) => {
+                    const { title, summary, cover, takeaways } = game.data;
+                    return (
+                        <li>
+                            <div class="cover notch">
+                                <Image src={cover} alt="" widths={[320, 480, 720]} sizes="(max-width: 45rem) 90vw, 20rem" loading="lazy" />
+                            </div>
+                            <div class="what">
+                                <h3>{title}</h3>
+                                <p class="meta">{about(game)}</p>
+                                <p>{summary}</p>
+                                <a href={storyUrl(game)} aria-label={`How I made ${title}`}>
+                                    How I made it
+                                </a>
+                            </div>
+                            {takeaways.length > 0 && (
+                                <div class="lessons">
+                                    <p class="meta">What I took away</p>
+                                    <ul>
+                                        {takeaways.map((lesson) => (
+                                            <li>{lesson.title}</li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </li>
+                    );
+                })
+            }
+        </ul>
+        </section>
+    </div>
+</Page>
+
+<style>
+    .page-title .actions {
+        margin-top: 1.75rem;
+    }
+
+    dl {
+        display: grid;
+        gap: 2.5rem clamp(2rem, 5vw, 5rem);
+    }
+
+    @media (min-width: 45rem) {
+        dl {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        dl > :last-child {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @media (min-width: 68rem) {
+        dl {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.7fr);
+        }
+
+        dl > :last-child {
+            grid-column: auto;
+        }
+    }
+
+    dt {
+        margin-bottom: 0.5rem;
+        color: var(--ink-soft);
+    }
+
+    dd b {
+        display: block;
+        margin-bottom: 0.25rem;
+        font: var(--t2) / 1 var(--display);
+    }
+
+    .skills {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .skills > div {
+        display: grid;
+        grid-template-columns: 6rem minmax(0, 1fr);
+        align-items: baseline;
+    }
+
+    section {
+        margin-top: clamp(3.5rem, 7vw, 6rem);
+    }
+
+    h2 {
+        margin-bottom: 0.5rem;
+    }
+
+    .projects > li {
+        display: grid;
+        gap: 1.25rem clamp(1.5rem, 3vw, 3rem);
+        padding-block: 2rem;
+        border-bottom: 2px solid var(--line);
+    }
+
+    .projects > li:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    @media (min-width: 45rem) {
+        .projects > li {
+            grid-template-columns: 14rem minmax(0, 1fr);
+        }
+
+        .lessons {
+            grid-column: 2;
+        }
+    }
+
+    @media (min-width: 68rem) {
+        .projects > li {
+            grid-template-columns: 18rem minmax(0, 1fr) minmax(0, 0.9fr);
+        }
+
+        .lessons {
+            grid-column: auto;
+        }
+    }
+
+    .cover {
+        align-self: start;
+        aspect-ratio: 16 / 9;
+    }
+
+    .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .what {
+        display: grid;
+        gap: 0.5rem;
+        justify-items: start;
+        align-content: start;
+    }
+
+    .meta {
+        color: var(--ink-soft);
+        font-size: 0.9375rem;
+    }
+
+    .lessons ul {
+        display: grid;
+        gap: 0.625rem;
+        margin-top: 0.625rem;
+        font: var(--t1) / 1.1 var(--display);
+    }
+</style>

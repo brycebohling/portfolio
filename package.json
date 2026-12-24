@@ -1,0 +1,30 @@
+{
+  "name": "portfolio",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "dev:pixel": "astro dev --root pixel-art",
+    "build": "astro build",
+    "build:pixel": "astro build --root pixel-art",
+    "check": "astro check",
+    "check:pixel": "astro check --root pixel-art",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/onest": "^5.3.2",
+    "@fontsource/jersey-15": "^5.3.1",
+    "astro": "^6.4.8"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.9",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@astrojs/language-server": "2.16.7"
+  }
+}
