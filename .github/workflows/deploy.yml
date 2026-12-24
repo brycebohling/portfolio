@@ -27,7 +27,9 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
+          # Astro needs a recent 22, and the one that comes with the runner can be older.
           node-version: 22
+          check-latest: true
           cache: npm
 
       - name: Install dependencies

@@ -2,6 +2,8 @@
 
 My games, my work and my blog. Built with [Astro](https://astro.build): every page is made ahead of time, so the live site is plain files.
 
+You need [Node](https://nodejs.org) 22.23.4 or newer.
+
 ```bash
 npm install
 ```
