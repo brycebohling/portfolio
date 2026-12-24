@@ -1,0 +1,111 @@
+---
+import { render } from "astro:content";
+import Page from "../../layouts/Page.astro";
+import { drafts, publishedPosts, showDate, type Post } from "../../posts";
+
+export async function getStaticPaths() {
+    return [...(await publishedPosts()), ...(await drafts())].map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+interface Props {
+    post: Post;
+}
+
+const { title, summary, date, draft } = Astro.props.post.data;
+const { Content } = await render(Astro.props.post);
+---
+
+<Page title={title} description={summary} noindex={draft}>
+    <article>
+        <header class="band stone page-title">
+            <div class="column">
+                <h1>{title}</h1>
+                <p class="lead">{summary}</p>
+                <p class="date"><time datetime={date.toISOString()}>{showDate(date)}</time>{draft && ", draft"}</p>
+            </div>
+        </header>
+        <div class="band paper">
+            <div class="column prose"><Content /></div>
+            <p class="column back"><a href="/blog/">All posts</a></p>
+        </div>
+    </article>
+</Page>
+
+<style>
+    article {
+        display: flex;
+        flex-direction: column;
+    }
+
+    article > :last-child {
+        flex: 1;
+    }
+
+    .band > .column {
+        max-width: 42rem;
+    }
+
+    h1 {
+        font-size: var(--t3);
+    }
+
+    .date {
+        margin-top: 1rem;
+        color: var(--ink-soft);
+    }
+
+    .prose {
+        font-size: 1.1875rem;
+        line-height: 1.7;
+    }
+
+    .prose > :global(* + *) {
+        margin-top: 1.25rem;
+    }
+
+    .prose > :global(* + h2) {
+        margin-top: 3rem;
+    }
+
+    .prose > :global(* + h3) {
+        margin-top: 2.25rem;
+    }
+
+    .prose :global(ul),
+    .prose :global(ol) {
+        margin-bottom: 0;
+        padding-left: 1.4rem;
+        list-style: revert;
+    }
+
+    .prose :global(li + li) {
+        margin-top: 0.4rem;
+    }
+
+    .prose :global(blockquote) {
+        margin-inline: 0;
+        padding: 0.25rem 0 0.25rem 1.5rem;
+        border-left: 6px solid var(--link);
+        font-size: 1.375rem;
+        line-height: 1.5;
+    }
+
+    .prose :global(pre) {
+        overflow-x: auto;
+        padding: 1.25rem 1.5rem;
+        font-size: 0.9375rem;
+        line-height: 1.6;
+    }
+
+    .prose :global(:not(pre) > code) {
+        padding: 0.1em 0.35em;
+        border: 1px solid var(--line);
+        font-size: 0.875em;
+    }
+
+    .back {
+        margin-top: 4rem;
+        padding-top: 1.5rem;
+        border-top: 2px solid var(--line);
+    }
+</style>

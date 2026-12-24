@@ -1,0 +1,253 @@
+---
+// The first screen of the home page: a small piece of Hack & Slash you can walk around in.
+// The signs are ordinary links, so everything works without the drawing too.
+import board from "../assets/scene/board.png";
+import desk from "../assets/scene/desk.png";
+import arcade from "../assets/scene/arcade.png";
+
+interface Props {
+    /** The line under "Blog". */
+    blogNote: string;
+}
+
+const { blogNote } = Astro.props;
+const signs = [
+    { name: "Work", note: "What I've built and learned", href: "/work/", prop: desk, id: "desk" },
+    { name: "Blog", note: blogNote, href: "/blog/", prop: board, id: "board" },
+    { name: "Games", note: "Come play", href: "/games/", prop: arcade, id: "arcade" },
+];
+---
+
+<section id="scene">
+    <canvas aria-hidden="true"></canvas>
+    <div class="title">
+        <h1>Bryce Bohling</h1>
+        <p>I'm a college student who builds games and software.</p>
+        <p class="sorry">(Sorry for the programmer art.)</p>
+    </div>
+    <nav aria-label="Places to go">
+        {
+            signs.map(({ name, note, href, prop, id }) => (
+                <a href={href} data-prop={id} style={`--w:${prop.width};--h:${prop.height}`}>
+                    <span class="notch">
+                        <b>{name}</b> <small>{note}</small>
+                    </span>
+                </a>
+            ))
+        }
+    </nav>
+    <p class="keys" aria-hidden="true">Arrow keys to walk and jump, space to slash, Enter to go in</p>
+</section>
+
+<script>
+    import { startScene } from "../scripts/scene";
+    void startScene(document.querySelector<HTMLElement>("#scene")!);
+</script>
+
+<style>
+    section {
+        position: relative;
+        --tall: clamp(37rem, calc(100svh - 4rem), 58rem);
+        min-height: var(--tall);
+        overflow: hidden;
+        background: linear-gradient(#074c1d 8rem, #187636);
+        color: #ffffff;
+        isolation: isolate;
+    }
+
+    /* A whole number of art pixels, so the drawing fits exactly. */
+    @supports (height: round(up, 1px, 1px)) {
+        section {
+            min-height: round(up, var(--tall), calc(var(--s) * 1px));
+        }
+    }
+
+    canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: -1;
+        image-rendering: pixelated;
+    }
+
+    .title {
+        padding: clamp(5.5rem, 13svh, 8rem) var(--gutter) 0;
+        text-align: center;
+        pointer-events: none;
+    }
+
+    /* The squares of the letters are as big as two pixels of the art, or a round number near it. */
+    h1 {
+        --squares: 2;
+        font-size: calc(27px * var(--s) * var(--squares));
+        line-height: 0.85;
+        /* The same black shadow as on the covers of the first games. */
+        text-shadow: calc(var(--s) * 2px) calc(var(--s) * 2px) #05290f;
+    }
+
+    .title p {
+        margin-top: 1rem;
+        font-size: clamp(1.125rem, 2.2vw, 1.5rem);
+        font-weight: 500;
+        line-height: 1.35;
+        text-wrap: balance;
+        text-shadow: 0 2px #05290f;
+    }
+
+    .title .sorry {
+        margin-top: 0.25rem;
+        font-size: 1.0625rem;
+    }
+
+    /* The signs hang above the things they lead to. scene.ts draws each thing under its sign. */
+    nav a {
+        position: absolute;
+        left: var(--x);
+        bottom: calc((29 + var(--h) + 6) * var(--s) * 1px);
+        translate: -50%;
+        color: #ffffff;
+        text-align: center;
+        text-decoration: none;
+    }
+
+    nav a:nth-child(1) {
+        --x: 16%;
+    }
+
+    nav a:nth-child(2) {
+        --x: 41%;
+    }
+
+    nav a:nth-child(3) {
+        --x: 84%;
+    }
+
+    /* The thing itself can be clicked as well. */
+    nav a::after {
+        content: "";
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        width: calc(var(--w) * var(--s) * 1px);
+        height: calc((var(--h) + 6) * var(--s) * 1px);
+        translate: -50%;
+    }
+
+    nav span {
+        display: block;
+        padding: 0.625rem 1.25rem 0.75rem;
+        background: #10162a;
+        transition: background 120ms;
+    }
+
+    b {
+        display: block;
+        font: var(--t2) / 1 var(--display);
+    }
+
+    small {
+        display: block;
+        margin-top: 0.125rem;
+        font-size: 0.9375rem;
+        white-space: nowrap;
+        color: #d5dbee;
+    }
+
+    nav a:hover span,
+    nav a.near span,
+    nav a:focus-visible span {
+        background: #1f43ff;
+    }
+
+    nav a:hover small,
+    nav a.near small,
+    nav a:focus-visible small {
+        color: #ffffff;
+    }
+
+    nav a:focus-visible {
+        outline-color: #ffffff;
+    }
+
+    .keys {
+        display: none;
+        position: absolute;
+        inset: auto 0 0.75rem;
+        text-align: center;
+        font-size: 0.9375rem;
+        color: #ffffff;
+        text-shadow:
+            0 0 6px #0b1020,
+            0 0 6px #0b1020,
+            0 0 3px #0b1020;
+        pointer-events: none;
+    }
+
+    @media (hover: hover) and (pointer: fine) and (min-width: 45rem) and (prefers-reduced-motion: no-preference) {
+        section.ready .keys {
+            display: block;
+        }
+    }
+
+    @media (max-width: 45rem) {
+        section {
+            --tall: clamp(40.5rem, calc(100svh - 9rem), 42rem);
+        }
+
+        .title {
+            padding-top: 4.75rem;
+        }
+
+        nav a:nth-child(1) {
+            --x: 21%;
+        }
+
+        nav a:nth-child(2) {
+            --x: 53%;
+        }
+
+        nav a:nth-child(3) {
+            --x: 83%;
+        }
+
+        nav span {
+            padding: 0.375rem 0.625rem 0.5rem;
+        }
+
+        small {
+            display: none;
+        }
+    }
+
+    /* The name needs about 270 pixels for every pixel in a square of its letters. */
+    @media (max-width: 57rem) {
+        h1 {
+            --squares: 1.3333;
+        }
+    }
+
+    @media (max-height: 47rem) and (min-width: 45rem) {
+        h1 {
+            --squares: 2;
+        }
+    }
+
+    /* On phones it takes two lines, and stays big. */
+    @media (max-width: 45rem) {
+        h1 {
+            --squares: 2;
+            max-width: 21rem;
+            margin-inline: auto;
+        }
+    }
+
+    @media (max-width: 45rem) and (max-height: 40rem) {
+        section {
+            --tall: 33rem;
+        }
+
+        h1 {
+            --squares: 1;
+        }
+    }
+</style>

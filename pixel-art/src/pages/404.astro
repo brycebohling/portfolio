@@ -1,0 +1,35 @@
+---
+import red from "../assets/scene/red-boy-damaged.png";
+import Sprite from "../components/Sprite.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="Page not found" description="There is nothing at this address." noindex>
+    <div class="band stone">
+        <div class="lost">
+            <Sprite sheet={red} frame={[64, 64]} crop={[7, 36, 50, 28]} frames={[0]} />
+            <div>
+                <h1>Nothing here but him</h1>
+                <p class="lead">This page doesn't exist, or it moved.</p>
+                <div class="actions">
+                    <a class="btn notch" href="/">Back to the start</a>
+                    <a href="/games/">Games</a>
+                    <a href="/work/">Work</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</Page>
+
+<style>
+    .lost {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2.5rem 4rem;
+    }
+
+    .lead {
+        margin: 1rem 0 1.75rem;
+    }
+</style>

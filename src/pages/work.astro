@@ -1,0 +1,269 @@
+---
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import Facts from "../components/Facts.astro";
+import GameLinks from "../components/GameLinks.astro";
+import Page from "../layouts/Page.astro";
+import { CONTACT } from "../contact";
+import { about, allGames, hasStory } from "../games";
+
+const projects = await Promise.all(
+    (await allGames()).filter(hasStory).map(async (game) => ({ game, Content: (await render(game)).Content })),
+);
+---
+
+<Page
+    title="Bryce Bohling's work"
+    description="Bryce Bohling, game developer, computer science student at Oregon State University and founder of Maker of Worlds: projects, skills and what he learned."
+>
+    <div class="wrap">
+        <div class="page-title">
+            <h1>Work</h1>
+            <p class="lead">
+                I'm Bryce, a game developer, student and business owner. This is what I've built, and <strong>what building it taught me</strong>.
+            </p>
+            <div class="actions">
+                {
+                    CONTACT.map(({ name, href }, i) => (
+                        <a class:list={["btn", { main: i === 0 }]} href={href} {...(i > 0 ? { target: "_blank", rel: "noopener" } : {})}>
+                            {name}
+                        </a>
+                    ))
+                }
+            </div>
+        </div>
+
+        <section class="section" aria-labelledby="about">
+            <div class="head"><h2 id="about">About</h2></div>
+            <Facts />
+        </section>
+
+        <section class="section" aria-labelledby="projects">
+            <div class="head"><h2 id="projects">Projects</h2></div>
+            <div class="projects">
+                {
+                    projects.map(({ game, Content }) => {
+                        const { title, summary, cover, takeaways, learned, used } = game.data;
+                        return (
+                            <article class="card" id={game.id}>
+                                <div class="cover">
+                                    <Image src={cover} alt="" widths={[400, 640, 960]} sizes="(max-width: 45rem) 92vw, 24rem" loading="lazy" />
+                                </div>
+                                <div class="body">
+                                    <div>
+                                        <h3>{title}</h3>
+                                        <p class="meta">{about(game)}</p>
+                                    </div>
+                                    <p class="muted">{summary}</p>
+                                    {used.length > 0 && (
+                                        <ul class="chips" aria-label="Made with">
+                                            {used.map((word) => (
+                                                <li>{word}</li>
+                                            ))}
+                                        </ul>
+                                    )}
+                                    <GameLinks game={game} story={false} />
+                                </div>
+                                <details>
+                                    <summary>
+                                        How I made it<span> and what I learned</span>
+                                    </summary>
+                                    <div class="story">
+                                        <div>
+                                            {game.body?.trim() && (
+                                                <>
+                                                    <h4>How it started</h4>
+                                                    <div class="origin">
+                                                        <Content />
+                                                    </div>
+                                                </>
+                                            )}
+                                            {learned.length > 0 && (
+                                                <>
+                                                    <h4>What I learned</h4>
+                                                    <ul class="learned">
+                                                        {learned.map((word) => (
+                                                            <li>{word}</li>
+                                                        ))}
+                                                    </ul>
+                                                </>
+                                            )}
+                                        </div>
+                                        {takeaways.length > 0 && (
+                                            <div>
+                                                <h4>What I took away</h4>
+                                                <ul class="takeaways">
+                                                    {takeaways.map((lesson) => (
+                                                        <li>
+                                                            <strong>{lesson.title}</strong>
+                                                            {lesson.text}
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        )}
+                                    </div>
+                                </details>
+                            </article>
+                        );
+                    })
+                }
+            </div>
+        </section>
+    </div>
+</Page>
+
+<script>
+    // "How I made it" on a game leads here: open that project.
+    const open = () => {
+        const project = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        const story = project && project.querySelector("details");
+        if (!story) return;
+        story.open = true;
+        project.scrollIntoView();
+    };
+    addEventListener("hashchange", open);
+    open();
+</script>
+
+<style>
+    .projects {
+        display: grid;
+        gap: 1.25rem;
+    }
+
+    article {
+        overflow: hidden;
+    }
+
+    article:target {
+        border-color: var(--accent);
+    }
+
+    .cover {
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: #0a0e12;
+    }
+
+    .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0.875rem;
+        padding: 1.375rem 1.5rem;
+    }
+
+    h3 {
+        font-size: 1.375rem;
+    }
+
+    @media (min-width: 45rem) {
+        article {
+            display: grid;
+            grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+        }
+
+        .cover {
+            height: 100%;
+            aspect-ratio: auto;
+            min-height: 13.5rem;
+        }
+    }
+
+    details {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--border);
+    }
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        min-height: 3.25rem;
+        padding: 0.5rem 1.5rem;
+        font: 500 0.9375rem/1.4 var(--mono);
+        color: var(--accent);
+        cursor: pointer;
+        list-style: none;
+        user-select: none;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    summary span {
+        margin-left: -0.75rem;
+        white-space: pre;
+    }
+
+    summary::before {
+        content: "";
+        flex: none;
+        width: 0.5rem;
+        height: 0.5rem;
+        border: solid var(--accent);
+        border-width: 0 2px 2px 0;
+        rotate: -45deg;
+        transition: rotate 150ms;
+    }
+
+    [open] summary::before {
+        rotate: 45deg;
+    }
+
+    summary:hover {
+        background: var(--accent-soft);
+    }
+
+    summary:focus-visible {
+        outline-offset: -4px;
+    }
+
+    .story {
+        display: grid;
+        gap: 1.75rem 3rem;
+        padding: 0.875rem 1.5rem 1.75rem;
+    }
+
+    @media (min-width: 52rem) {
+        .story {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        }
+    }
+
+    h4 {
+        margin: 0 0 0.625rem;
+        font: 600 0.9375rem/1.4 var(--mono);
+    }
+
+    .origin {
+        margin-bottom: 1.5rem;
+        color: var(--muted);
+        text-wrap: pretty;
+    }
+
+    .learned {
+        color: var(--muted);
+        columns: 2 11rem;
+        column-gap: 1.5rem;
+    }
+
+    .learned li {
+        break-inside: avoid;
+        padding-block: 0.125rem;
+    }
+
+    @media (max-width: 30rem) {
+        summary span {
+            display: none;
+        }
+    }
+</style>

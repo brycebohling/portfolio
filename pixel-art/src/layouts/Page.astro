@@ -1,0 +1,75 @@
+---
+import "@fontsource-variable/onest/wght.css";
+import "@fontsource/jersey-15/latin-400.css";
+import "../styles/global.css";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+
+interface Props {
+    title: string;
+    description: string;
+    /** The home page lays the header over its scene. */
+    home?: boolean;
+    noindex?: boolean;
+}
+
+const { title, description, home = false, noindex = false } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <meta name="author" content="Bryce Bohling" />
+        <meta name="theme-color" content="#07381a" />
+        {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+        <link rel="icon" type="image/png" href="/favicon.png" />
+
+        <script is:inline>
+            // One pixel of the pixel art (--s in global.css) is always a whole number of screen pixels, also on screens
+            // and zoom levels in between, like 125%. Otherwise some pixels would come out wider than others.
+            (() => {
+                const small = matchMedia("(max-width: 45rem), (max-height: 47rem)");
+                const fit = () => {
+                    const size = Math.max(1, Math.round((small.matches ? 2 : 3) * devicePixelRatio)) / devicePixelRatio;
+                    document.documentElement.style.setProperty("--s", size);
+                };
+                fit();
+                addEventListener("resize", fit);
+            })();
+        </script>
+
+        <meta property="og:title" content={title} />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content={url} />
+        <meta property="og:description" content={description} />
+        <meta property="og:image" content={new URL("/share.png", Astro.site)} />
+        <meta name="twitter:card" content="summary_large_image" />
+    </head>
+    <body>
+        <a class="skip" href="#content">Skip to content</a>
+        <Header home={home} />
+        <main id="content"><slot /></main>
+        <Footer />
+    </body>
+</html>
+
+<style>
+    .skip {
+        position: absolute;
+        left: 1rem;
+        top: -4rem;
+        z-index: 3;
+        padding: 0.75rem 1rem;
+        background: #ffffff;
+        color: #10162a;
+    }
+
+    .skip:focus {
+        top: 1rem;
+    }
+</style>

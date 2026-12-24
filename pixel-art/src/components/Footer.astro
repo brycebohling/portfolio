@@ -1,0 +1,56 @@
+---
+const year = new Date().getFullYear();
+---
+
+<footer>
+    <div class="inner">
+        <p class="say">Say hi: <a href="mailto:bryce@bohling.me">bryce@bohling.me</a></p>
+        <ul>
+            <li><a href="https://www.linkedin.com/in/bryce-bohling-dev" target="_blank" rel="noopener">LinkedIn</a></li>
+            <li><a href="https://github.com/brycebohling" target="_blank" rel="noopener">GitHub</a></li>
+            <li><a href="https://makerofworlds.dev" target="_blank" rel="noopener">Maker of Worlds</a></li>
+        </ul>
+        <p class="year">© {year} Bryce Bohling</p>
+    </div>
+</footer>
+
+<style>
+    footer {
+        padding: clamp(2rem, 4vw, 3.5rem) var(--gutter);
+        background: var(--forest);
+        color: #ffffff;
+    }
+
+    .inner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 1rem 2.5rem;
+        max-width: var(--wide);
+        margin-inline: auto;
+    }
+
+    .say {
+        flex: 1 1 100%;
+        font: var(--t2) / 1.1 var(--display);
+    }
+
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.75rem;
+        margin-right: auto;
+    }
+
+    a {
+        color: #ffffff;
+    }
+
+    a:focus-visible {
+        outline-color: #ffffff;
+    }
+
+    .year {
+        color: #b9d6c2;
+    }
+</style>

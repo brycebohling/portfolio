@@ -1,0 +1,59 @@
+---
+// One picture out of a sprite sheet, or four that play in a loop. Always whole pixels.
+interface Props {
+    sheet: ImageMetadata;
+    /** The size of one picture in the sheet. */
+    frame: [wide: number, high: number];
+    /** The part of each picture to show: left, top, width, height. */
+    crop: [x: number, y: number, wide: number, high: number];
+    frames: [number] | [number, number, number, number];
+    seconds?: number;
+}
+
+const { sheet, frame, crop, frames, seconds = 1 } = Astro.props;
+const [x, y, wide, high] = crop;
+const columns = sheet.width / frame[0];
+const spots = frames.map((n) => {
+    const from = [(n % columns) * frame[0] + x, Math.floor(n / columns) * frame[1] + y];
+    return from.map((pixels) => `calc(${-pixels} * var(--p))`).join(" ");
+});
+---
+
+<div
+    class:list={{ plays: frames.length > 1 }}
+    style={[
+        `--sheet:url(${sheet.src})`,
+        `--wide:${wide};--high:${high};--all:${sheet.width};--seconds:${seconds}s`,
+        ...spots.map((spot, i) => `--spot-${i}:${spot}`),
+    ].join(";")}
+>
+</div>
+
+<style>
+    div {
+        --p: calc(var(--s) * 2px);
+        flex: none;
+        width: calc(var(--wide) * var(--p));
+        height: calc(var(--high) * var(--p));
+        background: var(--sheet) var(--spot-0) / calc(var(--all) * var(--p)) auto no-repeat;
+        image-rendering: pixelated;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .plays {
+            animation: play var(--seconds) step-end infinite;
+        }
+    }
+
+    @keyframes play {
+        25% {
+            background-position: var(--spot-1);
+        }
+        50% {
+            background-position: var(--spot-2);
+        }
+        75% {
+            background-position: var(--spot-3);
+        }
+    }
+</style>

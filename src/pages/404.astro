@@ -1,0 +1,44 @@
+---
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="Page not found" description="There is nothing at this address." noindex>
+    <div class="wrap">
+        <div class="card grid-lines">
+            <p aria-hidden="true">4<span>0</span>4</p>
+            <h1>Nothing here</h1>
+            <p class="lead">This page doesn't exist, or it moved.</p>
+            <div class="actions">
+                <a class="btn main" href="/">Back to the start</a>
+                <a class="btn" href="/games/">Games</a>
+                <a class="btn" href="/work/">Work</a>
+            </div>
+        </div>
+    </div>
+</Page>
+
+<style>
+    .card {
+        display: grid;
+        justify-items: start;
+        gap: 1rem;
+        margin-top: clamp(2rem, 6vw, 4.5rem);
+        padding: clamp(1.5rem, 6vw, 4.5rem);
+    }
+
+    .card > p:first-child {
+        font: 700 clamp(5rem, 22vw, 12rem) / 0.9 var(--mono);
+    }
+
+    span {
+        color: var(--accent);
+    }
+
+    h1 {
+        font-size: clamp(1.5rem, 4vw, 2.25rem);
+    }
+
+    .actions {
+        margin-top: 0.75rem;
+    }
+</style>

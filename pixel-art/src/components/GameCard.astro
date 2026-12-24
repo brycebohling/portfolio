@@ -1,0 +1,133 @@
+---
+import { Image } from "astro:assets";
+import type { Game } from "../games";
+import GameLinks from "./GameLinks.astro";
+
+interface Props {
+    game: Game;
+    /** One wide card with a big picture, instead of one of several in a row. */
+    big?: boolean;
+    level?: "h2" | "h3";
+}
+
+const { game, big = false, level: Heading = "h3" } = Astro.props;
+const { title, summary, made, kind, cover, bbId, links } = game.data;
+
+// The picture goes where the button goes, unless that would be a download.
+const [main] = links;
+const Cover = main.download ? "div" : "a";
+const target = main.download ? {} : { href: main.url, target: "_blank", rel: "noopener", tabindex: -1, "aria-hidden": true };
+---
+
+<article class:list={{ big }}>
+    <Cover class="cover notch" {...target}>
+        <Image
+            src={cover}
+            alt=""
+            widths={big ? [480, 800, 1200, 1600] : [320, 480, 640, 960]}
+            sizes={big ? "(max-width: 56rem) 90vw, 46rem" : "(max-width: 40rem) 90vw, (max-width: 70rem) 45vw, 19rem"}
+            loading={big ? "eager" : "lazy"}
+        />
+    </Cover>
+    <div class="about">
+        <Heading>{title}</Heading>
+        <p class="meta">{made}, {kind.charAt(0).toLowerCase() + kind.slice(1)}</p>
+        <p class="summary">{summary}</p>
+        {bbId && <p class="meta">Saves your progress when you sign in.</p>}
+        <GameLinks game={game} />
+    </div>
+</article>
+
+<style>
+    article {
+        display: flex;
+        flex-direction: column;
+        gap: 1.125rem;
+        min-width: 0;
+    }
+
+    .cover {
+        display: block;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: #000000;
+    }
+
+    .cover img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .about {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    .meta {
+        color: var(--ink-soft);
+        font-size: 0.9375rem;
+    }
+
+    .summary {
+        flex: 1;
+        text-wrap: pretty;
+    }
+
+    .about :global(.actions) {
+        margin-top: 0.625rem;
+    }
+
+    /* On the small cards the story link has its own line, so the buttons of a row line up. */
+    article:not(.big) :global(.how) {
+        flex-basis: 100%;
+    }
+
+    @media (min-width: 56rem) {
+        .big {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+            align-items: center;
+            gap: clamp(2rem, 4vw, 4rem);
+        }
+    }
+
+    .big .cover {
+        --n: calc(var(--s) * 2px);
+    }
+
+    .big .about {
+        gap: 0.75rem;
+    }
+
+    .big h2,
+    .big h3 {
+        font-size: var(--t3);
+    }
+
+    @media (min-width: 70rem) {
+        .big h2,
+        .big h3 {
+            font-size: var(--t4);
+        }
+    }
+
+    .big .summary {
+        flex: none;
+        font-size: 1.25rem;
+        line-height: 1.5;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .cover img {
+            transition: scale 200ms ease-out;
+        }
+
+        article:has(.cover:hover, .btn:hover) .cover img {
+            scale: 1.03;
+        }
+    }
+</style>

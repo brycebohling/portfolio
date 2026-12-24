@@ -1,0 +1,38 @@
+---
+// The buttons that start a game: play it, get it, or download it.
+import { hasStory, storyUrl, type Game } from "../games";
+
+interface Props {
+    game: Game;
+    /** Leave the "How I made it" button out, where the story is right there. */
+    story?: boolean;
+}
+
+const { game, story = true } = Astro.props;
+const { title, links } = game.data;
+---
+
+<div class="actions">
+    {
+        links.map(({ label, url, download }) => (
+            <a
+                class:list={["btn", { main: !download }]}
+                href={url}
+                aria-label={download ? `Download ${title} for ${label}` : label === "Play" ? `Play ${title}` : `${label}: ${title}`}
+                {...(download ? { download: true } : { target: "_blank", rel: "noopener" })}
+            >
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <path d={download ? "M5 0h2v5h3L6 9.2 2 5h3zM1 10.2h10V12H1z" : "M2 .6 11 6l-9 5.4z"} />
+                </svg>
+                {label}
+            </a>
+        ))
+    }
+    {
+        story && hasStory(game) && (
+            <a class="btn" href={storyUrl(game)} aria-label={`How I made ${title}`}>
+                How I made it
+            </a>
+        )
+    }
+</div>

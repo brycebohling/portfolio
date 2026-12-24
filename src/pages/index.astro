@@ -1,0 +1,255 @@
+---
+import Facts from "../components/Facts.astro";
+import GameCard from "../components/GameCard.astro";
+import Page from "../layouts/Page.astro";
+import { allGames, hasStory, storyUrl } from "../games";
+import { publishedPosts, showDate } from "../posts";
+
+const games = await allGames();
+const star = games.find((game) => game.data.featured) ?? games[0];
+const others = games.filter((game) => game !== star).slice(0, 4);
+
+const lessons = games
+    .filter(hasStory)
+    .flatMap((game) => game.data.takeaways.filter((lesson) => lesson.home).map((lesson) => ({ game, lesson })))
+    .slice(0, 3);
+
+const posts = (await publishedPosts()).slice(0, 3);
+---
+
+<Page
+    title="Bryce Bohling: games and software"
+    description="I'm a college student who builds games and software. Play my games, see how I made them and what I learned."
+>
+    <div class="hero">
+        <div class="lines" aria-hidden="true"></div>
+        <div class="wrap">
+            <div class="me">
+                <h1>Bryce <span>Bohling</span></h1>
+                <p class="tagline">game developer · student · business owner</p>
+                <p class="lead">I'm a college student who builds <strong>games and software</strong>.</p>
+                <div class="actions">
+                    <a class="btn main" href="/work/">See my work</a>
+                    <a class="btn" href="/games/">Play my games</a>
+                </div>
+            </div>
+            <GameCard game={star} level="h2" eager />
+        </div>
+    </div>
+
+    <div class="wrap">
+        <section class="section games" aria-labelledby="games">
+            <div class="head">
+                <h2 id="games">More games</h2>
+                <a href="/games/">All games</a>
+            </div>
+            <ul>
+                {
+                    others.map((game) => (
+                        <li>
+                            <GameCard game={game} small />
+                        </li>
+                    ))
+                }
+            </ul>
+        </section>
+
+        <section class="section" aria-labelledby="work">
+            <div class="head">
+                <h2 id="work">Work</h2>
+            </div>
+            <div class="work">
+                <div class="facts">
+                    <Facts />
+                    <div class="actions">
+                        <a class="btn main" href="/work/">See my projects</a>
+                        <a class="btn" href="mailto:bryce@bohling.me">Email me</a>
+                    </div>
+                </div>
+                <div class="card taught">
+                    <h3>What my games taught me</h3>
+                    <ul class="takeaways">
+                        {
+                            lessons.map(({ game, lesson }) => (
+                                <li>
+                                    <strong>{lesson.title}</strong>
+                                    {lesson.text}
+                                    <a href={storyUrl(game)}>From making {game.data.title}</a>
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="blog">
+            <div class="head">
+                <h2 id="blog">Blog</h2>
+                {posts.length > 0 && <a href="/blog/">All posts</a>}
+            </div>
+            {
+                posts.length > 0 ? (
+                    <ul class="posts">
+                        {posts.map((post) => (
+                            <li>
+                                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                                <time class="muted" datetime={post.data.date.toISOString()}>
+                                    {showDate(post.data.date)}
+                                </time>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <a class="card soon" href="/blog/">
+                        <span class="lead">New games, facing my fears, how I take notes.</span>
+                        <span class="pill">Coming soon</span>
+                    </a>
+                )
+            }
+        </section>
+    </div>
+</Page>
+
+<style>
+    .hero {
+        position: relative;
+        padding-block: clamp(2.5rem, 6vw, 5rem) 0;
+    }
+
+    .lines {
+        background-image:
+            linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+        background-size: 32px 32px;
+        position: absolute;
+        inset: 0 0 -4rem;
+        z-index: -1;
+        mask-image: radial-gradient(ellipse 70% 75% at 68% 38%, #000, transparent);
+    }
+
+    .hero .wrap {
+        display: grid;
+        gap: 2.5rem clamp(2rem, 5vw, 4rem);
+        align-items: center;
+    }
+
+    h1 {
+        font-size: clamp(3.25rem, 15.5vw, 6rem);
+        line-height: 0.98;
+        letter-spacing: 0;
+        margin-left: -0.045em;
+    }
+
+    h1 span {
+        display: block;
+        color: var(--accent);
+    }
+
+    .tagline {
+        margin-top: 1.25rem;
+        font: 500 clamp(0.8125rem, 1.4vw, 1rem)/1.5 var(--mono);
+        color: var(--muted);
+    }
+
+    .me .lead {
+        margin-top: 1.25rem;
+        max-width: 24rem;
+        font-size: clamp(1.25rem, 2.3vw, 1.625rem);
+        line-height: 1.35;
+    }
+
+    .me .actions {
+        margin-top: 1.75rem;
+    }
+
+    .me .btn {
+        min-height: 3rem;
+        padding-inline: 1.375rem;
+        font-size: 0.9375rem;
+    }
+
+    .games ul {
+        display: grid;
+        gap: 1.25rem;
+    }
+
+    @media (min-width: 40rem) {
+        .games ul {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 64rem) {
+        .games ul {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 1rem;
+        }
+    }
+
+    @media (min-width: 60rem) {
+        .hero .wrap {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+        }
+
+        h1 {
+            font-size: min(8.4vw, 6.5rem);
+        }
+    }
+
+    .work {
+        display: grid;
+        gap: 1rem;
+    }
+
+    @media (min-width: 60rem) {
+        .work {
+            grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+        }
+    }
+
+    .facts {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    .taught {
+        padding: 1.375rem 1.5rem 1.5rem;
+    }
+
+    .taught h3 {
+        margin-bottom: 1.25rem;
+    }
+
+    .taught a {
+        display: block;
+        width: fit-content;
+        margin-top: 0.25rem;
+        font: 500 0.8125rem/1.5 var(--mono);
+    }
+
+    .soon {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1.5rem;
+        text-decoration: none;
+        transition: border-color 150ms;
+    }
+
+    .soon:hover {
+        border-color: var(--accent);
+    }
+
+    .posts li {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0 1.5rem;
+        padding-block: 0.875rem;
+        border-bottom: 1px solid var(--border);
+        font-size: 1.125rem;
+    }
+</style>

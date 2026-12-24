@@ -1,0 +1,53 @@
+---
+import { CONTACT } from "../contact";
+
+const year = new Date().getFullYear();
+---
+
+<footer>
+    <div class="wrap">
+        <p>© {year} Bryce Bohling</p>
+        <ul>
+            {
+                CONTACT.map(({ name, href }) => (
+                    <li>
+                        <a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
+                            {name}
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
+    </div>
+</footer>
+
+<style>
+    footer {
+        border-top: 1px solid var(--border);
+        font: 500 0.875rem/1.5 var(--mono);
+        color: var(--muted);
+    }
+
+    .wrap,
+    ul {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.25rem 1.5rem;
+    }
+
+    .wrap {
+        justify-content: space-between;
+        padding-block: 1.5rem;
+    }
+
+    a {
+        display: inline-block;
+        padding-block: 0.625rem;
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+</style>

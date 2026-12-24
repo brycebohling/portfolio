@@ -1,0 +1,121 @@
+---
+const here = Astro.url.pathname;
+const pages = [
+    { name: "Games", href: "/games/" },
+    { name: "Work", href: "/work/" },
+    { name: "Blog", href: "/blog/" },
+];
+---
+
+<header>
+    <div class="wrap">
+        <a class="brand" href="/" aria-label="Bryce Bohling, home">B<span>B</span></a>
+        <nav aria-label="Pages">
+            {
+                pages.map(({ name, href }) => (
+                    <a href={href} aria-current={here === href ? "page" : here.startsWith(href) ? "true" : undefined}>
+                        {name}
+                    </a>
+                ))
+            }
+        </nav>
+        <a class="btn" id="bb-id" href="https://id.brycebohling.com/?from=home">Sign in</a>
+    </div>
+</header>
+
+<script>
+    // BB ID: one account for every game on this site (repo brycebohling/bb-id). Without an answer, the link just stays "Sign in".
+    const link = document.querySelector<HTMLAnchorElement>("#bb-id")!;
+    if (location.hostname === "localhost") link.href = "http://localhost:8790/?from=home";
+
+    const showAccount = async () => {
+        try {
+            const answer = await fetch(new URL("/api/me", link.href), { credentials: "include" });
+            if (answer.ok) link.textContent = (await answer.json()).account ? "Your BB ID" : "Sign in";
+        } catch {
+            // BB ID can't be reached.
+        }
+    };
+
+    // Also when this tab comes back, because signing in or out can happen in another one.
+    document.addEventListener("visibilitychange", () => void (document.hidden || showAccount()));
+    void showAccount();
+</script>
+
+<style>
+    header {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        border-bottom: 1px solid var(--border);
+        background: rgb(14 20 25 / 0.88);
+        backdrop-filter: blur(10px);
+    }
+
+    .wrap {
+        display: flex;
+        align-items: center;
+        gap: clamp(0.875rem, 3vw, 2rem);
+        min-height: 4.25rem;
+    }
+
+    .brand {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 2.75rem;
+        height: 2.75rem;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background: var(--surface);
+        font: 700 1.0625rem/1 var(--mono);
+        color: var(--text);
+        text-decoration: none;
+        grid-auto-flow: column;
+        justify-content: center;
+    }
+
+    .brand span {
+        color: var(--accent);
+    }
+
+    .brand:hover {
+        border-color: var(--accent);
+    }
+
+    nav {
+        display: flex;
+        gap: clamp(0.875rem, 3vw, 2rem);
+        margin-right: auto;
+        align-self: stretch;
+    }
+
+    nav a {
+        display: inline-flex;
+        align-items: center;
+        border-block: 2px solid transparent;
+        font: 500 0.9375rem/1 var(--mono);
+        color: var(--text);
+        text-decoration: none;
+    }
+
+    nav a:hover {
+        color: var(--accent);
+    }
+
+    nav a[aria-current] {
+        border-bottom-color: var(--accent);
+        color: var(--accent);
+    }
+
+    @media (max-width: 26rem) {
+        nav a {
+            font-size: 0.875rem;
+        }
+
+        .btn {
+            padding-inline: 0.75rem;
+            font-size: 0.8125rem;
+        }
+    }
+</style>

@@ -1,0 +1,9 @@
+# robots.txt for brycebohling.com
+#
+# Cloudflare serves its managed AI-crawler rules (Content Signals + Disallow
+# for training bots) above this file. That's is_robots_txt_managed in
+# brycebohling/cf-infra. This file exists so Cloudflare prepends to a real
+# robots.txt: without it, /robots.txt fell through to index.html and the
+# whole homepage was served after the managed rules.
+#
+# Add site-specific rules below.

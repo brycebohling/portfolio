@@ -1,0 +1,122 @@
+---
+// Until the first post is out, this page says it is coming. After that it is the list of posts, without any changes here.
+import hero from "../../assets/scene/Reaper-idle.png";
+import Sprite from "../../components/Sprite.astro";
+import Page from "../../layouts/Page.astro";
+import { drafts, publishedPosts, showDate } from "../../posts";
+
+const posts = await publishedPosts();
+const unfinished = await drafts();
+const topics = ["The new games I'm making", "Facing my fears", "How I take notes, and what I use", "Whatever else is on my mind"];
+---
+
+<Page title="Bryce Bohling's blog" description="Bryce Bohling writes about making games, facing fears, taking notes and whatever else is on his mind.">
+    <div class="band stone page-title">
+        <div>
+            <h1>Blog</h1>
+            <p class="lead">
+                {posts.length > 0 ? "New games, facing my fears, how I take notes, and whatever else is on my mind." : "Coming soon."}
+            </p>
+        </div>
+    </div>
+
+    <div class="band paper">
+        {
+            posts.length > 0 ? (
+                <ul class="posts">
+                    {posts.map((post) => (
+                        <li>
+                            <time datetime={post.data.date.toISOString()}>{showDate(post.data.date)}</time>
+                            <h2>
+                                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                            </h2>
+                            <p>{post.data.summary}</p>
+                        </li>
+                    ))}
+                </ul>
+            ) : (
+                <div class="soon">
+                    <Sprite sheet={hero} frame={[106, 78]} crop={[21, 30, 32, 48]} frames={[0, 1, 2, 3]} seconds={0.667} />
+                    <div>
+                        <h2>The first post is on its way</h2>
+                        <p>This is what I want to write about:</p>
+                        <ul>
+                            {topics.map((topic) => (
+                                <li>{topic}</li>
+                            ))}
+                        </ul>
+                        <a class="btn notch" href="/games/">
+                            Play something meanwhile
+                        </a>
+                    </div>
+                </div>
+            )
+        }
+        {
+            unfinished.length > 0 && (
+                <aside>
+                    <h2>Drafts</h2>
+                    <p>Only you see these, while the site runs on your computer.</p>
+                    <ul>
+                        {unfinished.map((post) => (
+                            <li>
+                                <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+                            </li>
+                        ))}
+                    </ul>
+                </aside>
+            )
+        }
+    </div>
+</Page>
+
+<style>
+    .posts {
+        display: grid;
+        gap: 2.5rem;
+    }
+
+    .posts li {
+        max-width: 44rem;
+    }
+
+    .posts h2 {
+        margin: 0.25rem 0 0.5rem;
+    }
+
+    time {
+        color: var(--ink-soft);
+    }
+
+    .soon {
+        display: grid;
+        gap: 2.5rem clamp(2.5rem, 7vw, 7rem);
+        align-items: center;
+    }
+
+    @media (min-width: 52rem) {
+        .soon {
+            grid-template-columns: auto minmax(0, 1fr);
+        }
+    }
+
+    .soon p {
+        margin: 1rem 0 0.75rem;
+    }
+
+    .soon ul {
+        margin-bottom: 2rem;
+        font-size: 1.25rem;
+        line-height: 1.7;
+    }
+
+    aside {
+        margin-top: 4rem;
+        padding: 1.5rem;
+        border: 2px dashed var(--line);
+    }
+
+    aside h2 {
+        font-size: var(--t2);
+    }
+</style>
